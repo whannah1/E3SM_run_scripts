@@ -31,41 +31,44 @@ class bcolor:
 
 top_dir = os.getenv('HOME')+'/E3SM/'
 
-proc = subprocess.Popen(['ls -1d '+top_dir+'E3SM_SRC* '], \
+proc = subprocess.Popen(['ls -1d '+top_dir+'E3SM_SRC[0-9] '], \
                         stdout=subprocess.PIPE, \
                         shell=True, universal_newlines=True)
 (msg, err) = proc.communicate()
 src_dirs = msg.rstrip().split('\n')
 
 for src in src_dirs :
-    os.chdir( src )
+    
+    if os.path.isdir(src):
 
-    proc = subprocess.Popen(['git branch --list -vv '],  \
-                            stdout=subprocess.PIPE,     \
-                            shell=True, universal_newlines=True)
-    (msg, err) = proc.communicate()
-    msg = msg.rstrip().split('\n')
+        os.chdir( src )
 
-    #--------------------------------------------
-    # Only print current branch
-    #--------------------------------------------
-    # for line in msg : 
-    #     if  '*' in line :
-    #         line = line.replace('* ','')
-    #         line1 = line.split(' ')[0]
-    #         line2 = line.replace(line1,'').lstrip()
-    #         status = src.replace(top_dir,'') 
-    #         status = status +'  >  '+ line1.ljust(30)
-    #         status = status +' '+ line2
-    #         print( status )
+        proc = subprocess.Popen(['git branch --list -vv '],  \
+                                stdout=subprocess.PIPE,     \
+                                shell=True, universal_newlines=True)
+        (msg, err) = proc.communicate()
+        msg = msg.rstrip().split('\n')
 
-    #--------------------------------------------
-    # Print all branches
-    #--------------------------------------------
-    print('\n' + bcolor.MAGENTA + src.replace(top_dir,'') + bcolor.ENDC + '\n')
-    for line in msg : 
-        if  '*' in line : line = bcolor.GREEN + line + bcolor.ENDC
-        print('  '+line)
+        #--------------------------------------------
+        # Only print current branch
+        #--------------------------------------------
+        # for line in msg : 
+        #     if  '*' in line :
+        #         line = line.replace('* ','')
+        #         line1 = line.split(' ')[0]
+        #         line2 = line.replace(line1,'').lstrip()
+        #         status = src.replace(top_dir,'') 
+        #         status = status +'  >  '+ line1.ljust(30)
+        #         status = status +' '+ line2
+        #         print( status )
+
+        #--------------------------------------------
+        # Print all branches
+        #--------------------------------------------
+        print('\n' + bcolor.MAGENTA + src.replace(top_dir,'') + bcolor.ENDC + '\n')
+        for line in msg : 
+            if  '*' in line : line = bcolor.GREEN + line + bcolor.ENDC
+            print('  '+line)
 
 
 #=============================================================================================================
