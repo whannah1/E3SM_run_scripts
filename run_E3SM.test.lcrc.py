@@ -8,16 +8,19 @@ generate, compare, verbose, debug_script = False, False, False, False
 #==================================================================================================
 project = 'e3sm'
 
-output_root = '/lcrc/group/e3sm/whannah/e3sm_scratch/tests'
+test_root = '/lcrc/group/e3sm/whannah/e3sm_scratch/tests'
+base_root = f'{test_root}/baselines' # comment this out to use system baselines
 
 # src_dir = os.getenv('HOME')+'/E3SM/E3SM_SRC0'; generate = True # generate baselines
 # src_dir = os.getenv('HOME')+'/E3SM/E3SM_SRC2'; compare  = True # compare to baselines
 # src_dir = os.getenv('HOME')+'/E3SM/E3SM_BASE'                  # just run tests, no comparison
-src_dir = os.getenv('HOME')+'/E3SM/E3SM_SRC3'                  # just run tests, no comparison
+# src_dir = os.getenv('HOME')+'/E3SM/E3SM_SRC3'                  # just run tests, no comparison
 # src_dir = '/lcrc/group/e3sm/ac.whannah/scratch/chrys/tmp_e3sm_src'
+src_dir = '/lcrc/group/e3sm/ac.whannah/scratch/chrys/tmp_e3sm_src'; generate = True
+# src_dir = '/lcrc/group/e3sm/ac.whannah/scratch/chrys/tmp_e3sm_src'; compare  = True
 
-# baseline_branch_name = 'custom_baseline'
-baseline_branch_name = 'master'
+baseline_branch_name = 'custom_baseline'
+# baseline_branch_name = 'master'
 
 verbose      = True      # print commands
 debug_script = False      # do not submit test - for debugging this script
@@ -45,12 +48,17 @@ debug_script = False      # do not submit test - for debugging this script
         # 'ERS_Ln9.ne4_ne4.F2000-SCREAMv1-AQP1.chrysalis_intel.eamxx-output-preset-2--eamxx-L72'
         # ]
 
-# v4 BETA config tests for new suite
-tests = [
-        "SMS_Ld1.ne4pg2_oQU240.F2010xx-BETA.chrysalis_intel.eamxx-output-preset-1",
-        "PET_Ld1.ne4pg2_oQU240.F2010xx-BETA.chrysalis_intel",
-        "PEM_Ld1.ne4pg2_oQU240.F2010xx-BETA.chrysalis_intel",
-        ]
+# # v4 BETA config tests for new suite
+# tests = [
+#         # "SMS_Ld1.ne4pg2_oQU240.F2010xx-BETA.chrysalis_intel.eamxx-output-preset-1",
+#         "SMS_Ld1.ne4pg2_oQU480.F20TRxx-BETA.chrysalis_intel.eamxx-output-preset-1",
+#         # "SMS_Ld1.ne4pg2_oQU240.F2010xx-BETA.chrysalis_intel.eamxx-output-preset-1",
+#         # "PET_Ld1.ne4pg2_oQU240.F2010xx-BETA.chrysalis_intel",
+#         # "PEM_Ld1.ne4pg2_oQU240.F2010xx-BETA.chrysalis_intel",
+#         ]
+
+
+tests = [ 'RCS_Vmct_C16.ne30pg2_ne30pg2.F2010-SCREAMv1.chrysalis_intel.eamxx-perturb' ]
 
 # tests = [ 'SMS_P720.arcticx4v1pg2_ARRM10to60E2r1.WCYCL1850.chrysalis_intel' ]
 # tests = [ 'SMS_Ln9_P720.arcticx4v1pg2_ARRM10to60E2r1.WCYCL1850.chrysalis_intel' ]
@@ -94,7 +102,7 @@ timestamp = '{:%Y-%m-%d_%H%M%S}'.format(now)
 print('\n'+timestamp+'')
 
 # case_dir = home+'/E3SM/test_cases/'+timestamp
-case_dir = f'{output_root}/{timestamp}'
+case_dir = f'{test_root}/{timestamp}'
 
 if generate : case_dir = case_dir+'_baseline'
 
@@ -107,20 +115,23 @@ for test in tests :
     cmd += f' --test-root {case_dir}'
     cmd += f' --output-root {case_dir} '
     cmd += f' --project {project}'
-    cmd += f' --wait -j2 '                       
-    # cmd = cmd+' --baseline-root '+output_root+'/baselines '
+    cmd += f' --wait -j2 '   
+
+    if base_root is not None:
+        cmd += f' --baseline-root {base_root}'                    
+
     # cmd +=' --input-dir /lcrc/group/e3sm/data/inputdata'
 
     if generate : 
         cmd += f' --generate '
         cmd += f' --allow-baseline-overwrite '
-        cmd += f' -b {master_branch_name} '
+        cmd += f' -b {baseline_branch_name} '
     if compare :
         cmd += ' -c '
-        cmd += f' -b {master_branch_name} '
+        cmd += f' -b {baseline_branch_name} '
 
     # cmd += f' --queue debug --walltime 00:30:00 '
-    cmd += f' --queue regular --walltime 01:00:00 '
+    # cmd += f' --queue regular --walltime 01:00:00 '
 
     cmd += f'  >& {log_file} &'
 

@@ -17,7 +17,7 @@ acct = 'e3sm'
 top_dir  = os.getenv('HOME')+'/E3SM/'
 
 # clean        = True
-newcase      = True
+# newcase      = True
 config       = True
 build        = True
 submit       = True
@@ -28,10 +28,10 @@ submit       = True
 queue = 'compute'  # regular / debug
 
 # stop_opt,stop_n,resub,walltime = 'nsteps',5,0,'0:10:00'; queue='debug'
-stop_opt,stop_n,resub,walltime = 'ndays',1,0,'0:30:00'; queue='debug'
+# stop_opt,stop_n,resub,walltime = 'ndays',1,0,'0:30:00'; queue='debug'
 # stop_opt,stop_n,resub,walltime = 'ndays',32,0,'2:00:00'
 # stop_opt,stop_n,resub,walltime = 'ndays',32,3-1,'1:10:00'
-# stop_opt,stop_n,resub,walltime = 'ndays',91,1,'4:00:00'
+stop_opt,stop_n,resub,walltime = 'nmonths',3,0,'3:00:00'
 # stop_opt,stop_n,resub,walltime = 'ndays',365,0,'12:00:00'
 #---------------------------------------------------------------------------------------------------
 
@@ -59,9 +59,18 @@ src_dir=f'{top_dir}/E3SM_SRC2/' # branch => whannah/eamxx/zm-add-frac-turb-mix
 # add_case(prefix='2026-ZM-TURB-00',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=8,ftm=0.0005)
 # add_case(prefix='2026-ZM-TURB-00',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=8,ftm=0.0010)
 
+### short runs with special output
+# add_case(prefix='2026-ZM-TURB-01',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=8,ftm=0)
+# add_case(prefix='2026-ZM-TURB-01',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=8,ftm=0.0001)
+# add_case(prefix='2026-ZM-TURB-01',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=8,ftm=0.0005)
+add_case(prefix='2026-ZM-TURB-01',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=8,ftm=0.0010)
+
 # add_case(prefix='2026-ZM-TS-OUT-00',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=4)
-add_case(prefix='2026-ZM-TS-OUT-00',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=4,ftm=0.0001)
-add_case(prefix='2026-ZM-TS-OUT-00',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=4,ftm=0.00001)
+# add_case(prefix='2026-ZM-TS-OUT-00',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=4,ftm=0.0001)
+# add_case(prefix='2026-ZM-TS-OUT-00',compset='F2010xx-ZM-CICE',grid='ne30pg2_ne30pg2',num_nodes=4,ftm=0.00001)
+
+# short runs with special output
+
 
 #---------------------------------------------------------------------------------------------------
 def get_grid_name(opts):
@@ -166,8 +175,9 @@ def main(opts):
          file=open(hist_file,'w'); file.write(txt); file.close()
          hist_file_list.append(hist_file)
       #-------------------------------------------------------------------------
-      # add_hist_file('output_1ma.yaml',      get_hist_opts_1ma(opts) )
-      add_hist_file('output_1ts.yaml',      get_hist_opts_1ts(opts) )
+      add_hist_file('output_1ma.yaml',      get_hist_opts_1ma(opts) )
+      add_hist_file('output_121hr.yaml',    get_hist_opts_121hr(opts) )
+      # add_hist_file('output_1ts.yaml',      get_hist_opts_1ts(opts) )
       hist_file_list_str = ','.join(hist_file_list)
       run_cmd(f'./atmchange -b scorpio::output_yaml_files="{hist_file_list_str}"')
       #----------------------------------------------------------------------
@@ -279,6 +289,8 @@ fields:
          - zm_prec
          - zm_activity
          - zm_cape
+         - zm_cldtop_klev
+         - zm_lel_klev
          # - zm_dcape
          - zm_depth
          - mcsp_ds_out
@@ -292,8 +304,62 @@ output_control:
    frequency: 1
    frequency_units: nmonths
 '''
-
-# monthly mean output - native grid
+#---------------------------------------------------------------------------------------------------
+# 121-hour instant output - native grid
+def get_hist_opts_121hr(opts):
+   return f'''
+filename_prefix: output.121hr
+averaging_type: instant
+max_snapshots_per_file: 10
+fields:
+   physics_pg2:
+      field_names:
+         - ps
+         # precipitation
+         - precip_total_surf_mass_flux
+         - precip_liq_surf_mass_flux
+         - precip_ice_surf_mass_flux
+         - zm_prec
+         # water paths
+         - VapWaterPath
+         - LiqWaterPath
+         - IceWaterPath
+         - RainWaterPath
+         # 3D variables
+         - T_mid
+         - p_mid
+         - pseudo_density
+         - z_mid
+         - RelativeHumidity
+         - qv
+         - qc
+         - qr
+         - qi
+         - cldfrac_liq
+         - cldfrac_ice_for_analysis
+         # ZM outputs
+         - zm_cldtop_klev
+         - zm_lel_klev
+         - zm_cape
+         - zm_depth
+         - zm_activity
+         - zm_T_mid_tend
+         - zm_qv_tend
+         - zm_detr_qc
+         - zm_mflx_up
+         - zm_detr_qi
+         - zm_entr_up
+         - zm_detr_up
+         - evap_ds_out
+         - evap_dq_out
+output_control:
+   frequency: 121
+   frequency_units: nhours
+restart:
+   force_new_file: true
+'''
+#---------------------------------------------------------------------------------------------------
+# time step mean output - native grid
 def get_hist_opts_1ts(opts):
    return f'''
 filename_prefix: output.1ts
